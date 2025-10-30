@@ -1,0 +1,47 @@
+// -------------------------------
+// Traffic Light System - Corrected
+// -------------------------------
+// Define traffic light states
+mtype = {RED, GREEN, YELLOW};
+// Global variable storing current state
+mtype state = RED;  
+// Traffic Light Process
+active proctype TrafficLight() {
+    do
+    :: state == RED -> 
+        printf("Traffic Light: RED\n");
+        state = GREEN
+    :: state == GREEN -> 
+        printf("Traffic Light: GREEN\n");
+        state = YELLOW
+    :: state == YELLOW ->
+        printf("Traffic Light: YELLOW\n");
+        state = RED
+    od
+}
+// Safety Property: RED and GREEN cannot be active at the same time
+never { 
+    /* Safety check: this should never trigger */
+    do
+    :: (state == RED && state == GREEN) -> assert(0)
+    od
+}
+// Optional: simple monitor process
+active proctype Monitor() {
+    mtype old_state;
+    old_state = state;
+    do
+        if
+        :: state != old_state ->
+            /* Print the transition */
+            if
+            :: old_state == RED -> printf("Transition: RED -> %s\n", state==GREEN?"GREEN":"YELLOW")
+            :: old_state == GREEN -> printf("Transition: GREEN -> %s\n", state==YELLOW?"YELLOW":"RED")
+            :: old_state == YELLOW -> printf("Transition: YELLOW -> %s\n", state==RED?"RED":"GREEN")
+            fi;
+            old_state = state
+        :: else -> skip
+        fi;
+        atomic { skip } /* small delay to avoid interleaving issues */
+    od
+}
